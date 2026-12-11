@@ -5,53 +5,43 @@ Run from the repository folder:
 
     python3 tools/build_site.py
 
-How to change the site
-----------------------
-* Facts used on every page (name, email) are in the SETTINGS block just below.
-  Fill one in there and rebuild; every page picks it up.
-* The words on each page are further down, one function per page.
-* Anything wrapped in ph("...") is a placeholder: it shows on the site with a
-  yellow dashed highlight so nobody mistakes it for a real fact. Replace the
-  ph("...") with ordinary text once the fact is known.
+Where the words live
+--------------------
+* Every word the site shows is in content/site.json. That file is normally changed
+  through the website editor (a web page with labelled boxes), not by hand. This
+  script only decides how the words are laid out.
+* A value written entirely inside [square brackets] is a placeholder: it shows on
+  the site with a yellow dashed highlight so nobody mistakes it for a real fact.
+* In longer text, a blank line starts a new paragraph, lines starting with "- "
+  make a bullet list, and a web address or [words](address) becomes a link.
 * Colours, fonts and spacing are in docs/assets/css/site.css (edited by hand).
 
 The script only writes the .html files. It never touches docs/assets.
+
+    python3 tools/build_site.py --content OTHER.json --out OTHER_FOLDER
+
+builds from another content file into another folder (the editor's preview uses this).
 """
+import argparse
 import html
+import json
 import math
 import random
+import re
 from pathlib import Path
 
 # --------------------------------------------------------------------------
-# SETTINGS: fill these in as decisions are made, then rebuild.
+# SETTINGS that are not words: change here, then rebuild.
 # --------------------------------------------------------------------------
-NAME = None            # e.g. "Example Consulting". None shows a placeholder.
-EMAIL = None           # e.g. "hello@example.org". None shows a placeholder.
-SLOGAN = "Leading resilient teams through instability"
 REPO_PATH = "/consultancy-site/"   # the part of the web address after github.io
 HIDE_FROM_SEARCH = True  # keep True until the placeholders are filled in
 YEAR = 2026
 
-OUT = Path(__file__).resolve().parent.parent / "docs"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs"
+CONTENT = ROOT / "content" / "site.json"
+C = {}  # the content, loaded in main()
 
-SERVICES = [
-    "Evaluation and impact measurement",
-    "Research and evidence synthesis",
-    "Service design and user research",
-    "Training and leadership development",
-]
-FOCUS_AREAS = [
-    ("health", "Health and wellbeing"),
-    ("education", "Education and young people"),
-    ("community", "Community and public safety"),
-    ("poverty", "Poverty reduction and philanthropy"),
-]
-AUDIENCES = [
-    "Government and public bodies",
-    "Nonprofits and community groups",
-    "Philanthropy and funders",
-    "Business and industry",
-]
 NAV = [
     ("about.html", "About us"),
     ("services.html", "Services"),
@@ -63,26 +53,121 @@ NAV = [
 
 
 # --------------------------------------------------------------------------
-# Small helpers
+# Turning words into safe HTML
 # --------------------------------------------------------------------------
+def is_ph(value):
+    """True when the whole value is a [placeholder in square brackets]."""
+    v = (value or "").strip()
+    return len(v) > 2 and v.startswith("[") and v.endswith("]") and "](" not in v
+
+
 def ph(text):
     """A visible placeholder for a fact that has not been supplied yet."""
     return f'<span class="ph">[{html.escape(text)}]</span>'
 
 
+def t(value):
+    """One line of text: a highlighted placeholder if in [brackets], otherwise the words themselves."""
+    v = (value or "").strip()
+    return ph(v[1:-1]) if is_ph(v) else html.escape(v)
+
+
+_LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)|(https?://[^\s<>()]+[^\s<>().,;:!?'\"])")
+_SAFE = re.compile(r"^(https?://|mailto:|[a-z0-9][a-z0-9./_-]*\.html(#[\w-]+)?$|#[\w-]+$)", re.I)
+
+
+def inline(text):
+    """Words within a paragraph, with [words](address) and bare web addresses made into links."""
+    out, last = [], 0
+    for m in _LINK.finditer(text):
+        out.append(html.escape(text[last:m.start()]))
+        label, target = (m.group(1), m.group(2)) if m.group(2) else (m.group(3), m.group(3))
+        if _SAFE.match(target):
+            out.append(f'<a href="{html.escape(target)}">{html.escape(label)}</a>')
+        else:
+            out.append(html.escape(m.group(0)))
+        last = m.end()
+    out.append(html.escape(text[last:]))
+    return "".join(out)
+
+
+def rich(value):
+    """Longer text: blank line = new paragraph, "- " lines = bullets, [brackets] paragraph = placeholder."""
+    parts = []
+    for block in re.split(r"\n\s*\n", (value or "").strip()):
+        block = block.strip()
+        if not block:
+            continue
+        if is_ph(block):
+            parts.append(f"<p>{ph(block[1:-1])}</p>")
+            continue
+        para, bullets = [], []
+
+        def flush():
+            if para:
+                parts.append("<p>" + inline(" ".join(para)) + "</p>")
+                para.clear()
+            if bullets:
+                parts.append("<ul>" + "".join(f"<li>{inline(b)}</li>" for b in bullets) + "</ul>")
+                bullets.clear()
+
+        for line in block.split("\n"):
+            line = line.strip()
+            if re.match(r"^[-*•]\s+", line):
+                if para:
+                    flush()
+                bullets.append(re.sub(r"^[-*•]\s+", "", line))
+            elif line:
+                if bullets:
+                    flush()
+                para.append(line)
+        flush()
+    return "".join(parts)
+
+
+def block(value):
+    """A whole section that is still a placeholder shows as a highlighted box; otherwise as rich text."""
+    v = (value or "").strip()
+    if is_ph(v):
+        return f'<div class="ph-block"><p><strong>Placeholder.</strong> {html.escape(v[1:-1])}</p></div>'
+    return rich(v)
+
+
+def link_line(value, label):
+    """A link field (events, articles): placeholder, a real link with fixed wording, or nothing."""
+    v = (value or "").strip()
+    if not v:
+        return ""
+    if is_ph(v):
+        return f"<p>{ph(v[1:-1])}</p>"
+    if _SAFE.match(v):
+        return f'<p><a href="{html.escape(v)}">{label}</a></p>'
+    return f"<p>{inline(v)}</p>"
+
+
+def slugify(text):
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:60] or "item"
+
+
+def areas():
+    """Focus areas as (key, name) pairs; the key links projects to an area."""
+    return [(a.get("key") or slugify(a["name"]), a["name"]) for a in C["focus_areas"]["items"]]
+
+
 def name_html():
-    return html.escape(NAME) if NAME else ph("Name to be decided")
+    return t(C["settings"].get("name") or "[Name to be decided]")
 
 
 def name_text():
     """Plain-text name for the browser tab, where highlighting is impossible."""
-    return NAME if NAME else "[Name to be decided]"
+    return (C["settings"].get("name") or "[Name to be decided]").strip()
 
 
 def email_html():
-    if EMAIL:
-        return f'<a href="mailto:{html.escape(EMAIL)}">{html.escape(EMAIL)}</a>'
-    return ph("contact email to be added")
+    email = (C["settings"].get("email") or "").strip()
+    if email and not is_ph(email):
+        return f'<a href="mailto:{html.escape(email)}">{html.escape(email)}</a>'
+    return ph(email[1:-1] if is_ph(email) else "contact email to be added")
 
 
 def expander(inner):
@@ -95,11 +180,11 @@ def expander(inner):
 
 
 def definition_list(items):
-    return "<dl>" + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in items) + "</dl>"
+    return "<dl>" + "".join(f"<dt>{t(i.get('title'))}</dt><dd>{t(i.get('text'))}</dd>" for i in items) + "</dl>"
 
 
 def bullet_list(items):
-    return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+    return "<ul>" + "".join(f"<li>{html.escape(i)}</li>" for i in items) + "</ul>"
 
 
 def row(heading, strap, body, anchor=""):
@@ -120,6 +205,9 @@ def page_title(title, lede):
         f'<h1>{title}</h1><p class="lede">{lede}</p>'
         "</div></section>"
     )
+
+
+CONTACT_BUTTON = '<section class="plain"><div class="wrap"><p><a class="btn" href="contact.html">Contact us</a></p></div></section>'
 
 
 def hero_chart():
@@ -163,6 +251,7 @@ def layout(title, main, current="", prefix=""):
     prefix is what links need in front of them to reach the site's top folder:
     "" for top-level pages, "../" for pages inside docs/projects/.
     """
+    S = C["settings"]
     links = "".join(
         "<li><a href=\"{p}{href}\"{cur}>{label}</a></li>".format(
             p=prefix, href=href, label=label,
@@ -179,7 +268,7 @@ def layout(title, main, current="", prefix=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {robots}<title>{html.escape(tab_title)}</title>
-<meta name="description" content="A research and evaluation consultancy: a globally diverse team of researchers, policymakers and practitioners.">
+<meta name="description" content="{html.escape(S.get('description', ''))}">
 <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{prefix}assets/css/site.css">
 <script src="{prefix}assets/js/site.js" defer></script>
@@ -200,10 +289,10 @@ def layout(title, main, current="", prefix=""):
 <footer class="site-footer on-navy"><div class="wrap">
 <div>
 <p><a class="wordmark" href="{prefix}index.html">{name_html()}</a></p>
-<p>{html.escape(SLOGAN)}.</p>
+<p>{html.escape(S.get('slogan', ''))}.</p>
 </div>
 <div>
-<p>A globally diverse team of researchers, policymakers and practitioners, working across countries.</p>
+<p>{html.escape(S.get('footer_line', ''))}</p>
 <p>Email: {email_html()}</p>
 </div>
 <ul>
@@ -218,29 +307,23 @@ def layout(title, main, current="", prefix=""):
 
 
 # --------------------------------------------------------------------------
-# The pages
+# The pages: layout only. The words come from content/site.json.
 # --------------------------------------------------------------------------
 def home():
+    H = C["home"]
     main = f"""
 <section class="hero on-navy"><div class="wrap">
 <div>
-<h1>{html.escape(SLOGAN)}</h1>
-<p class="pitch">We are global leaders: a globally diverse team of researchers, policymakers and practitioners. We help organizations steer through unsettled times by finding out what works, for whom, and why.</p>
+<h1>{html.escape(C["settings"].get("slogan", ""))}</h1>
+<p class="pitch">{t(H.get("pitch"))}</p>
 <p class="actions"><a class="btn" href="contact.html">Contact us</a> <a href="about.html">Discover more about our approach and team</a></p>
 </div>
 {hero_chart()}
 </div></section>
 
-{row("Evidence you can lead with",
-     "",
-     "<p>When funding shifts, needs change and plans stop holding, leaders still have to decide what to keep, what to change and what to stop. "
-     "We give them evidence for those decisions: what a programme is achieving, for which people, and in what circumstances.</p>"
-     "<p>Our work is research and evaluation, backed by service design and by training for the teams who carry the work forward.</p>"
-     '<p><a href="services.html">Learn about our services</a></p>')}
+{row(t(H.get("section_heading")), "", rich(H.get("section_text")) + '<p><a href="services.html">Learn about our services</a></p>')}
 
-{row("Featured publication",
-     "",
-     f'<div class="ph-block"><p><strong>Placeholder.</strong> A report or publication to feature will go here, with a cover image, a two-sentence summary and a link.</p></div>')}
+{row("Featured publication", "", block(H.get("featured")))}
 
 <section class="plain"><div class="wrap">
 <ul class="link-list">
@@ -255,205 +338,107 @@ def home():
     return layout("", main, current="index.html")
 
 
-def person_cards(count, role_note):
-    card = (
+def person_cards(people):
+    cards = "".join(
         '<li><div class="portrait" role="img" aria-label="Photo to be added"></div>'
-        f'<h3>{ph("Name to be added")}</h3>'
-        f'<p class="role">{ph(role_note)}</p>'
-        f'<p>{ph("Short biography to be added, with the person’s agreement")}</p></li>'
+        f'<h3>{t(p.get("name"))}</h3>'
+        f'<p class="role">{t(p.get("role"))}</p>'
+        f'{rich(p.get("bio"))}</li>'
+        for p in people
     )
-    return '<ul class="people">' + card * count + "</ul>"
+    return f'<ul class="people">{cards}</ul>' if cards else ""
+
+
+def people_section(anchor, heading, intro, people):
+    intro_html = f"<p>{t(intro)}</p>" if (intro or "").strip() else ""
+    return (
+        f'<section class="row stack" id="{anchor}"><div class="wrap">'
+        f'<div class="section-head"><h2>{heading}</h2>{intro_html}</div>'
+        + person_cards(people)
+        + "</div></section>"
+    )
 
 
 def about():
-    main = page_title(
-        "About us",
-        "We are global leaders: a globally diverse team of researchers, policymakers and practitioners.",
-    )
+    A = C["about"]
+    main = page_title("About us", t(A.get("lede")))
     main += row(
         "What we do",
         "",
-        "<p>We are a research and evaluation consultancy. Organizations come to us when they need to know whether their work is making the difference they intend, and how to show it.</p>"
-        "<p>We take a realist approach. Rather than asking only &ldquo;did it work?&rdquo;, we ask what works, for whom, why, and in what circumstances. "
-        "The answers are more useful, because the same programme can succeed in one place and stall in another.</p>"
-        "<p>Our services:</p>"
-        + bullet_list(SERVICES)
+        rich(A.get("what_we_do"))
+        + "<p>Our services:</p>"
+        + bullet_list(s["name"] for s in C["services"]["items"])
         + "<p>The areas we work in:</p>"
-        + bullet_list(label for _, label in FOCUS_AREAS)
+        + bullet_list(label for _, label in areas())
         + '<p><a class="btn" href="contact.html">Contact us</a></p>',
     )
-    main += (
-        '<section class="row stack" id="our-team"><div class="wrap">'
-        '<div class="section-head"><h2>Our team</h2>'
-        "<p>Our team brings together researchers, policymakers and practitioners from different countries. Individual profiles will be added here.</p></div>"
-        + person_cards(3, "Role to be added")
-        + "</div></section>"
-        '<section class="row stack" id="board"><div class="wrap">'
-        '<div class="section-head"><h2>Board of directors</h2>'
-        f"<p>{ph('To be confirmed once the organization’s legal form is decided')}</p></div>"
-        + person_cards(3, "Board role to be added")
-        + "</div></section>"
-        '<section class="row stack" id="advisory-council"><div class="wrap">'
-        '<div class="section-head"><h2>Advisory council</h2>'
-        f"<p>{ph('To be confirmed. Advisers will be listed here once they have agreed to be named')}</p></div>"
-        + person_cards(3, "Affiliation to be added")
-        + "</div></section>"
-    )
+    main += people_section("our-team", "Our team", A.get("team_intro"), A.get("team", []))
+    main += people_section("board", "Board of directors", A.get("board_intro"), A.get("board", []))
+    main += people_section("advisory-council", "Advisory council", A.get("advisers_intro"), A.get("advisers", []))
     return layout("About us", main, current="about.html")
 
 
 def services():
-    main = page_title(
-        "Services",
-        "Four ways we help organizations learn what is working and act on it.",
-    )
-    blocks = [
-        (
-            SERVICES[0],
-            "What works, for whom, why, and in what circumstances.",
-            "<p>We evaluate programmes, services and policies so that the people running them can see what difference they make and where to improve. "
-            "Our realist approach looks past a single yes-or-no verdict to explain how change happens for different groups of people.</p>",
-            [
-                ("Realist evaluation.", "We examine how a programme works in practice, who it works for, and which conditions help or hold it back."),
-                ("Theory of change.", "We help teams set out, step by step, how their activities are expected to lead to results, drawing on established behaviour-change models such as COM-B."),
-                ("Demonstrating impact.", "We turn findings into clear accounts of impact that organizations can share with funders, boards and the communities they serve."),
-            ],
-        ),
-        (
-            SERVICES[1],
-            "Bringing together what is already known.",
-            "<p>Good decisions rarely rest on one study. We gather and weigh the existing evidence on a question, and carry out new research where the gaps are.</p>",
-            [
-                ("Evidence aggregation.", "We combine results from many studies to give a single, balanced picture of what the evidence says."),
-                ("Bayesian statistics.", "We use statistical methods that are honest about uncertainty, so decision-makers can see how confident the evidence allows them to be."),
-                ("Applied research.", "We design and carry out focused studies to answer the practical questions an organization is facing."),
-            ],
-        ),
-        (
-            SERVICES[2],
-            "Starting from the people a service is for.",
-            "<p>Services work better when they are shaped around the people who use them. We study how people experience a service and help redesign it around what they need.</p>",
-            [
-                ("User research.", "We listen to and observe the people who use a service to understand what helps them and what gets in their way."),
-                ("Service design.", "We work with teams to redesign services around those findings, and to test changes before they are rolled out."),
-            ],
-        ),
-        (
-            SERVICES[3],
-            "Building skills that stay with your team.",
-            "<p>We offer training and courses so that teams can use evidence confidently in their own work, and so that leaders can guide their people through periods of change.</p>",
-            [
-                ("Leadership training.", "Support for leaders who are guiding teams through uncertainty and change."),
-                ("Statistics and evidence courses.", "Courses on Bayesian statistics and on bringing evidence together."),
-                ("User experience courses.", "An introduction to understanding and designing for the people who use a service."),
-                ("Course details.", ph("Dates, formats and prices to be added")),
-            ],
-        ),
-    ]
-    for heading, strap, intro, items in blocks:
-        main += row(heading, strap, intro + expander(definition_list(items)))
-    main += '<section class="plain"><div class="wrap"><p><a class="btn" href="contact.html">Contact us</a></p></div></section>'
+    S = C["services"]
+    main = page_title("Services", t(S.get("lede")))
+    for item in S["items"]:
+        details = item.get("details") or []
+        main += row(html.escape(item["name"]), t(item.get("strap")),
+                    rich(item.get("text")) + (expander(definition_list(details)) if details else ""))
+    main += CONTACT_BUTTON
     return layout("Services", main, current="services.html")
 
 
 def focus_areas():
-    main = page_title(
-        "Focus areas",
-        "The fields where we concentrate our research and evaluation work.",
-    )
-    example = f"<p>{ph('Examples of our work in this area will be added here')}</p>"
-    blocks = [
-        (
-            "Health and wellbeing",
-            "Healthcare, global health and everyday wellbeing.",
-            "<p>Health and wellbeing programmes often work differently from one community to the next. "
-            "We help health services, charities and funders understand what supports people&rsquo;s health and wellbeing, and under what conditions.</p>",
-        ),
-        (
-            "Education and young people",
-            "Learning, in and out of the classroom.",
-            "<p>We work with organizations that teach, train and support young people, helping them see which approaches help which learners, and why.</p>",
-        ),
-        (
-            "Community and public safety",
-            "Stronger communities and the services that protect them.",
-            "<p>We support community organizations and public safety services in understanding how their work affects the people and places they serve.</p>",
-        ),
-        (
-            "Poverty reduction and philanthropy",
-            "Making giving and anti-poverty work count.",
-            "<p>We help funders and the organizations they support learn which efforts reduce poverty, for whom, and what it takes for them to succeed.</p>",
-        ),
-    ]
-    for heading, strap, intro in blocks:
-        main += row(heading, strap, intro + expander(example))
-    main += '<section class="plain"><div class="wrap"><p><a class="btn" href="contact.html">Contact us</a></p></div></section>'
+    F = C["focus_areas"]
+    main = page_title("Focus areas", t(F.get("lede")))
+    for item in F["items"]:
+        more = rich(item.get("examples"))
+        main += row(html.escape(item["name"]), t(item.get("strap")), rich(item.get("text")) + (expander(more) if more else ""))
+    main += CONTACT_BUTTON
     return layout("Focus areas", main, current="focus-areas.html")
 
 
 def work_with_us():
-    main = page_title(
-        "Work with us",
-        "We work alongside the people who fund, design and deliver services.",
-    )
-    clients = f"<p>Some of the organizations we have worked with:</p><p>{ph('Client names to be added, with each client’s permission')}</p>"
-    blocks = [
-        (
-            AUDIENCES[0],
-            "Evidence for public decisions.",
-            "<p>Public bodies have to show that programmes deliver for the people they are meant to serve. "
-            "We evaluate policies and services, and help teams build evidence into how they plan and decide.</p>",
-        ),
-        (
-            AUDIENCES[1],
-            "Showing the difference your work makes.",
-            "<p>Nonprofits and community groups are often asked to prove their impact with little time or money to do it. "
-            "We help them measure what matters, learn from it, and tell that story clearly to funders and supporters.</p>",
-        ),
-        (
-            AUDIENCES[2],
-            "Knowing what your funding achieves.",
-            "<p>Funders want to know which grants and programmes are working, and why. "
-            "We evaluate funded work and bring evidence together across a portfolio to guide future giving.</p>",
-        ),
-        (
-            AUDIENCES[3],
-            "Understanding the people you serve.",
-            "<p>Businesses use our research, service design and training to understand their users and their own teams, and to back decisions with evidence.</p>",
-        ),
-    ]
-    for heading, strap, intro in blocks:
-        main += row(heading, strap, intro + expander(clients))
-    main += '<section class="plain"><div class="wrap"><p><a class="btn" href="contact.html">Contact us</a></p></div></section>'
+    W = C["work_with_us"]
+    main = page_title("Work with us", t(W.get("lede")))
+    for item in W["items"]:
+        more = rich(item.get("clients"))
+        main += row(html.escape(item["name"]), t(item.get("strap")), rich(item.get("text")) + (expander(more) if more else ""))
+    main += CONTACT_BUTTON
     return layout("Work with us", main, current="work-with-us.html")
 
 
-# Three placeholder projects, one in each of three focus areas, so the
-# tick-box filter has something to filter. Replace with real projects.
-PROJECTS = [
-    ("placeholder-project-1", "health"),
-    ("placeholder-project-2", "education"),
-    ("placeholder-project-3", "community"),
-]
+def project_slugs():
+    """One web address per project: from its title, or placeholder-project-N while the title is a placeholder."""
+    slugs = []
+    for number, p in enumerate(C["projects"]["items"], start=1):
+        slug = f"placeholder-project-{number}" if is_ph(p.get("title")) or not (p.get("title") or "").strip() else slugify(p["title"])
+        while slug in slugs:
+            slug += f"-{number}"
+        slugs.append(slug)
+    return slugs
+
+
+def area_tag(key):
+    label = dict(areas()).get(key)
+    return f'<p><span class="tag">{html.escape(label)}</span></p>' if label else ""
 
 
 def projects():
-    areas = dict(FOCUS_AREAS)
-    main = page_title(
-        "Projects",
-        "Our projects and publications will be listed here.",
-    )
+    P = C["projects"]
+    main = page_title("Projects", t(P.get("lede")))
     checks = "".join(
-        f'<label class="check"><input type="checkbox" value="{key}"> {label}</label>'
-        for key, label in FOCUS_AREAS
+        f'<label class="check"><input type="checkbox" value="{html.escape(key)}"> {html.escape(label)}</label>'
+        for key, label in areas()
     )
     cards = ""
-    for number, (slug, area) in enumerate(PROJECTS, start=1):
+    for slug, p in zip(project_slugs(), P["items"]):
         cards += (
-            f'<li data-area="{area}"><div>'
-            f'<h2>{ph(f"Project title {number} to be added")}</h2>'
-            f'<p class="summary">{ph("One-sentence summary of the project to be added")}</p></div>'
-            f'<div><p><span class="tag">{areas[area]}</span></p>'
+            f'<li data-area="{html.escape(p.get("area", ""))}"><div>'
+            f'<h2>{t(p.get("title"))}</h2>'
+            f'<p class="summary">{t(p.get("summary"))}</p></div>'
+            f'<div>{area_tag(p.get("area"))}'
             f'<p><a href="projects/{slug}.html">See project</a></p></div></li>'
         )
     main += (
@@ -466,43 +451,38 @@ def projects():
     return layout("Projects", main, current="projects.html")
 
 
-def project_page(number, area):
-    areas = dict(FOCUS_AREAS)
-    main = page_title(
-        ph(f"Project title {number} to be added"),
-        ph("One-sentence summary of the project to be added"),
-    )
-    main += row("The question", "", f"<p>{ph('What the client wanted to find out, and why it mattered')}</p>")
-    main += row("What we did", "", f"<p>{ph('The approach taken and who was involved')}</p>")
-    main += row("What we learned", "", f"<p>{ph('The main findings: what worked, for whom, and why')}</p>")
+def project_page(number, p):
+    main = page_title(t(p.get("title")), t(p.get("summary")))
+    main += row("The question", "", rich(p.get("question")))
+    main += row("What we did", "", rich(p.get("what_we_did")))
+    main += row("What we learned", "", rich(p.get("what_we_learned")))
     main += row(
         "Publications",
         "",
-        f"<p>{ph('Link to the report, if it can be shared publicly')}</p>"
-        f'<p><span class="tag">{areas[area]}</span></p>'
-        '<p><a href="../projects.html">Back to all projects</a></p>',
+        rich(p.get("publication"))
+        + area_tag(p.get("area"))
+        + '<p><a href="../projects.html">Back to all projects</a></p>',
     )
-    return layout(f"Project {number}", main, current="projects.html", prefix="../")
+    tab = f"Project {number}" if is_ph(p.get("title")) or not (p.get("title") or "").strip() else p["title"].strip()
+    return layout(tab, main, current="projects.html", prefix="../")
 
 
 def media():
-    main = page_title(
-        "Media and events",
-        "Talks, events, articles and interviews featuring our team will be listed here.",
-    )
+    M = C["media"]
+    main = page_title("Media and events", t(M.get("lede")))
     events = "".join(
         "<li><div>"
-        f'<h3>{ph(f"Event {n} title to be added")}</h3>'
-        f'<p class="summary">{ph("Short description of the event and who is speaking")}</p></div>'
-        f'<div class="meta"><p>{ph("Date")}</p><p>{ph("Place, or online")}</p><p>{ph("Link to the event")}</p></div></li>'
-        for n in (1, 2, 3)
+        f'<h3>{t(e.get("title"))}</h3>'
+        f'<p class="summary">{t(e.get("description"))}</p></div>'
+        f'<div class="meta"><p>{t(e.get("date"))}</p><p>{t(e.get("place"))}</p>{link_line(e.get("link"), "Event page")}</div></li>'
+        for e in M.get("events", [])
     )
     items = "".join(
         "<li><div>"
-        f'<h3>{ph(f"Article, video or podcast {n} title to be added")}</h3>'
-        f'<p class="summary">{ph("Short description")}</p></div>'
-        f'<div class="meta"><p>{ph("Publication or channel")}</p><p>{ph("Date")}</p><p>{ph("Link")}</p></div></li>'
-        for n in (1, 2, 3)
+        f'<h3>{t(a.get("title"))}</h3>'
+        f'<p class="summary">{t(a.get("description"))}</p></div>'
+        f'<div class="meta"><p>{t(a.get("outlet"))}</p><p>{t(a.get("date"))}</p>{link_line(a.get("link"), "Read, watch or listen")}</div></li>'
+        for a in M.get("articles", [])
     )
     main += (
         '<section class="plain" id="events"><div class="wrap">'
@@ -523,10 +503,7 @@ def contact():
         )
         return f'<fieldset class="full"><legend>{legend}</legend><div class="checks">{boxes}</div></fieldset>'
 
-    main = page_title(
-        "Contact",
-        "Get in touch to discuss a project, propose a collaboration or ask a question.",
-    )
+    main = page_title("Contact", t(C["contact"].get("lede")))
     main += f"""
 <section class="plain"><div class="wrap">
 <div class="notice">
@@ -539,8 +516,8 @@ def contact():
 <label class="field">Organization <input type="text" name="organization" autocomplete="organization"></label>
 <label class="field full">Phone number <input type="tel" name="phone" autocomplete="tel"></label>
 {group("I work in", "sector", ["Government", "Nonprofit or community group", "Philanthropy", "Business"])}
-{group("My area is", "area", [label for _, label in FOCUS_AREAS])}
-{group("I am interested in", "service", SERVICES)}
+{group("My area is", "area", [label for _, label in areas()])}
+{group("I am interested in", "service", [s["name"] for s in C["services"]["items"]])}
 <label class="field full">How can we help? <textarea name="message"></textarea></label>
 <div class="full"><button class="btn" type="submit">Send message</button></div>
 <p class="notice full" data-form-result hidden tabindex="-1"><strong>Your message was not sent.</strong> This form is not connected yet. Please email us at {email_html()} instead.</p>
@@ -551,15 +528,9 @@ def contact():
 
 
 def diversity():
-    main = page_title(
-        "Diversity, equity and inclusion",
-        "We are a globally diverse team, and we want that to show in how we work as well as in who we are.",
-    )
-    main += row(
-        "Our commitments",
-        "",
-        f'<div class="ph-block"><p><strong>Placeholder.</strong> The team’s commitments on diversity, equity and inclusion will be written here once they have been agreed.</p></div>',
-    )
+    D = C["diversity"]
+    main = page_title("Diversity, equity and inclusion", t(D.get("lede")))
+    main += row("Our commitments", "", block(D.get("commitments")))
     return layout("Diversity, equity and inclusion", main)
 
 
@@ -576,6 +547,14 @@ def not_found():
 
 
 def main():
+    global C
+    args = argparse.ArgumentParser(description="Build the website from its content file.")
+    args.add_argument("--content", type=Path, default=CONTENT, help="content file to build from")
+    args.add_argument("--out", type=Path, default=OUT, help="folder to write the pages into")
+    opts = args.parse_args()
+    C = json.loads(opts.content.read_text(encoding="utf-8"))
+    out = opts.out
+
     pages = {
         "index.html": home(),
         "about.html": about(),
@@ -588,16 +567,20 @@ def main():
         "diversity.html": diversity(),
         "404.html": not_found(),
     }
-    for number, (slug, area) in enumerate(PROJECTS, start=1):
-        pages[f"projects/{slug}.html"] = project_page(number, area)
+    for number, (slug, p) in enumerate(zip(project_slugs(), C["projects"]["items"]), start=1):
+        pages[f"projects/{slug}.html"] = project_page(number, p)
 
     for relative, content in pages.items():
-        target = OUT / relative
+        target = out / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
+    # Remove project pages left over from projects that were renamed or deleted.
+    for old in (out / "projects").glob("*.html"):
+        if f"projects/{old.name}" not in pages:
+            old.unlink()
     # Tells GitHub Pages to serve the files exactly as they are.
-    (OUT / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"Wrote {len(pages)} pages to {OUT}")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"Wrote {len(pages)} pages to {out}")
 
 
 if __name__ == "__main__":

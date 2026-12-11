@@ -1,0 +1,304 @@
+{
+ "settings": {
+  "name": "[Name to be decided]",
+  "email": "[contact email to be added]",
+  "slogan": "Leading resilient teams through instability",
+  "footer_line": "A globally diverse team of researchers, policymakers and practitioners, working across countries.",
+  "description": "A research and evaluation consultancy: a globally diverse team of researchers, policymakers and practitioners."
+ },
+ "home": {
+  "pitch": "We are global leaders: a globally diverse team of researchers, policymakers and practitioners. We help organizations steer through unsettled times by finding out what works, for whom, and why.",
+  "section_heading": "Evidence you can lead with",
+  "section_text": "When funding shifts, needs change and plans stop holding, leaders still have to decide what to keep, what to change and what to stop. We give them evidence for those decisions: what a programme is achieving, for which people, and in what circumstances.\n\nOur work is research and evaluation, backed by service design and by training for the teams who carry the work forward.",
+  "featured": "[A report or publication to feature will go here, with a cover image, a two-sentence summary and a link.]"
+ },
+ "about": {
+  "lede": "We are global leaders: a globally diverse team of researchers, policymakers and practitioners.",
+  "what_we_do": "We are a research and evaluation consultancy. Organizations come to us when they need to know whether their work is making the difference they intend, and how to show it.\n\nWe take a realist approach. Rather than asking only “did it work?”, we ask what works, for whom, why, and in what circumstances. The answers are more useful, because the same programme can succeed in one place and stall in another.",
+  "team_intro": "Our team brings together researchers, policymakers and practitioners from different countries. Individual profiles will be added here.",
+  "team": [
+   {
+    "name": "[Name to be added]",
+    "role": "[Role to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   },
+   {
+    "name": "[Name to be added]",
+    "role": "[Role to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   },
+   {
+    "name": "[Name to be added]",
+    "role": "[Role to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   }
+  ],
+  "board_intro": "[To be confirmed once the organization’s legal form is decided]",
+  "board": [
+   {
+    "name": "[Name to be added]",
+    "role": "[Board role to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   },
+   {
+    "name": "[Name to be added]",
+    "role": "[Board role to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   },
+   {
+    "name": "[Name to be added]",
+    "role": "[Board role to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   }
+  ],
+  "advisers_intro": "[To be confirmed. Advisers will be listed here once they have agreed to be named]",
+  "advisers": [
+   {
+    "name": "[Name to be added]",
+    "role": "[Affiliation to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   },
+   {
+    "name": "[Name to be added]",
+    "role": "[Affiliation to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   },
+   {
+    "name": "[Name to be added]",
+    "role": "[Affiliation to be added]",
+    "bio": "[Short biography to be added, with the person’s agreement]"
+   }
+  ]
+ },
+ "services": {
+  "lede": "Four ways we help organizations learn what is working and act on it.",
+  "items": [
+   {
+    "name": "Evaluation and impact measurement",
+    "strap": "What works, for whom, why, and in what circumstances.",
+    "text": "We evaluate programmes, services and policies so that the people running them can see what difference they make and where to improve. Our realist approach looks past a single yes-or-no verdict to explain how change happens for different groups of people.",
+    "details": [
+     {
+      "title": "Realist evaluation.",
+      "text": "We examine how a programme works in practice, who it works for, and which conditions help or hold it back."
+     },
+     {
+      "title": "Theory of change.",
+      "text": "We help teams set out, step by step, how their activities are expected to lead to results, drawing on established behaviour-change models such as COM-B."
+     },
+     {
+      "title": "Demonstrating impact.",
+      "text": "We turn findings into clear accounts of impact that organizations can share with funders, boards and the communities they serve."
+     }
+    ]
+   },
+   {
+    "name": "Research and evidence synthesis",
+    "strap": "Bringing together what is already known.",
+    "text": "Good decisions rarely rest on one study. We gather and weigh the existing evidence on a question, and carry out new research where the gaps are.",
+    "details": [
+     {
+      "title": "Evidence aggregation.",
+      "text": "We combine results from many studies to give a single, balanced picture of what the evidence says."
+     },
+     {
+      "title": "Bayesian statistics.",
+      "text": "We use statistical methods that are honest about uncertainty, so decision-makers can see how confident the evidence allows them to be."
+     },
+     {
+      "title": "Applied research.",
+      "text": "We design and carry out focused studies to answer the practical questions an organization is facing."
+     }
+    ]
+   },
+   {
+    "name": "Service design and user research",
+    "strap": "Starting from the people a service is for.",
+    "text": "Services work better when they are shaped around the people who use them. We study how people experience a service and help redesign it around what they need.",
+    "details": [
+     {
+      "title": "User research.",
+      "text": "We listen to and observe the people who use a service to understand what helps them and what gets in their way."
+     },
+     {
+      "title": "Service design.",
+      "text": "We work with teams to redesign services around those findings, and to test changes before they are rolled out."
+     }
+    ]
+   },
+   {
+    "name": "Training and leadership development",
+    "strap": "Building skills that stay with your team.",
+    "text": "We offer training and courses so that teams can use evidence confidently in their own work, and so that leaders can guide their people through periods of change.",
+    "details": [
+     {
+      "title": "Leadership training.",
+      "text": "Support for leaders who are guiding teams through uncertainty and change."
+     },
+     {
+      "title": "Statistics and evidence courses.",
+      "text": "Courses on Bayesian statistics and on bringing evidence together."
+     },
+     {
+      "title": "User experience courses.",
+      "text": "An introduction to understanding and designing for the people who use a service."
+     },
+     {
+      "title": "Course details.",
+      "text": "[Dates, formats and prices to be added]"
+     }
+    ]
+   }
+  ]
+ },
+ "focus_areas": {
+  "lede": "The fields where we concentrate our research and evaluation work.",
+  "items": [
+   {
+    "key": "health",
+    "name": "Health and wellbeing",
+    "strap": "Healthcare, global health and everyday wellbeing.",
+    "text": "Health and wellbeing programmes often work differently from one community to the next. We help health services, charities and funders understand what supports people’s health and wellbeing, and under what conditions.",
+    "examples": "[Examples of our work in this area will be added here]"
+   },
+   {
+    "key": "education",
+    "name": "Education and young people",
+    "strap": "Learning, in and out of the classroom.",
+    "text": "We work with organizations that teach, train and support young people, helping them see which approaches help which learners, and why.",
+    "examples": "[Examples of our work in this area will be added here]"
+   },
+   {
+    "key": "community",
+    "name": "Community and public safety",
+    "strap": "Stronger communities and the services that protect them.",
+    "text": "We support community organizations and public safety services in understanding how their work affects the people and places they serve.",
+    "examples": "[Examples of our work in this area will be added here]"
+   },
+   {
+    "key": "poverty",
+    "name": "Poverty reduction and philanthropy",
+    "strap": "Making giving and anti-poverty work count.",
+    "text": "We help funders and the organizations they support learn which efforts reduce poverty, for whom, and what it takes for them to succeed.",
+    "examples": "[Examples of our work in this area will be added here]"
+   }
+  ]
+ },
+ "work_with_us": {
+  "lede": "We work alongside the people who fund, design and deliver services.",
+  "items": [
+   {
+    "name": "Government and public bodies",
+    "strap": "Evidence for public decisions.",
+    "text": "Public bodies have to show that programmes deliver for the people they are meant to serve. We evaluate policies and services, and help teams build evidence into how they plan and decide.",
+    "clients": "Some of the organizations we have worked with:\n\n[Client names to be added, with each client’s permission]"
+   },
+   {
+    "name": "Nonprofits and community groups",
+    "strap": "Showing the difference your work makes.",
+    "text": "Nonprofits and community groups are often asked to prove their impact with little time or money to do it. We help them measure what matters, learn from it, and tell that story clearly to funders and supporters.",
+    "clients": "Some of the organizations we have worked with:\n\n[Client names to be added, with each client’s permission]"
+   },
+   {
+    "name": "Philanthropy and funders",
+    "strap": "Knowing what your funding achieves.",
+    "text": "Funders want to know which grants and programmes are working, and why. We evaluate funded work and bring evidence together across a portfolio to guide future giving.",
+    "clients": "Some of the organizations we have worked with:\n\n[Client names to be added, with each client’s permission]"
+   },
+   {
+    "name": "Business and industry",
+    "strap": "Understanding the people you serve.",
+    "text": "Businesses use our research, service design and training to understand their users and their own teams, and to back decisions with evidence.",
+    "clients": "Some of the organizations we have worked with:\n\n[Client names to be added, with each client’s permission]"
+   }
+  ]
+ },
+ "projects": {
+  "lede": "Our projects and publications will be listed here.",
+  "items": [
+   {
+    "title": "[Project title 1 to be added]",
+    "summary": "[One-sentence summary of the project to be added]",
+    "area": "health",
+    "question": "[What the client wanted to find out, and why it mattered]",
+    "what_we_did": "[The approach taken and who was involved]",
+    "what_we_learned": "[The main findings: what worked, for whom, and why]",
+    "publication": "[Link to the report, if it can be shared publicly]"
+   },
+   {
+    "title": "[Project title 2 to be added]",
+    "summary": "[One-sentence summary of the project to be added]",
+    "area": "education",
+    "question": "[What the client wanted to find out, and why it mattered]",
+    "what_we_did": "[The approach taken and who was involved]",
+    "what_we_learned": "[The main findings: what worked, for whom, and why]",
+    "publication": "[Link to the report, if it can be shared publicly]"
+   },
+   {
+    "title": "[Project title 3 to be added]",
+    "summary": "[One-sentence summary of the project to be added]",
+    "area": "community",
+    "question": "[What the client wanted to find out, and why it mattered]",
+    "what_we_did": "[The approach taken and who was involved]",
+    "what_we_learned": "[The main findings: what worked, for whom, and why]",
+    "publication": "[Link to the report, if it can be shared publicly]"
+   }
+  ]
+ },
+ "media": {
+  "lede": "Talks, events, articles and interviews featuring our team will be listed here.",
+  "events": [
+   {
+    "title": "[Event 1 title to be added]",
+    "description": "[Short description of the event and who is speaking]",
+    "date": "[Date]",
+    "place": "[Place, or online]",
+    "link": "[Link to the event]"
+   },
+   {
+    "title": "[Event 2 title to be added]",
+    "description": "[Short description of the event and who is speaking]",
+    "date": "[Date]",
+    "place": "[Place, or online]",
+    "link": "[Link to the event]"
+   },
+   {
+    "title": "[Event 3 title to be added]",
+    "description": "[Short description of the event and who is speaking]",
+    "date": "[Date]",
+    "place": "[Place, or online]",
+    "link": "[Link to the event]"
+   }
+  ],
+  "articles": [
+   {
+    "title": "[Article, video or podcast 1 title to be added]",
+    "description": "[Short description]",
+    "outlet": "[Publication or channel]",
+    "date": "[Date]",
+    "link": "[Link]"
+   },
+   {
+    "title": "[Article, video or podcast 2 title to be added]",
+    "description": "[Short description]",
+    "outlet": "[Publication or channel]",
+    "date": "[Date]",
+    "link": "[Link]"
+   },
+   {
+    "title": "[Article, video or podcast 3 title to be added]",
+    "description": "[Short description]",
+    "outlet": "[Publication or channel]",
+    "date": "[Date]",
+    "link": "[Link]"
+   }
+  ]
+ },
+ "contact": {
+  "lede": "Get in touch to discuss a project, propose a collaboration or ask a question."
+ },
+ "diversity": {
+  "lede": "We are a globally diverse team, and we want that to show in how we work as well as in who we are.",
+  "commitments": "[The team’s commitments on diversity, equity and inclusion will be written here once they have been agreed.]"
+ }
+}

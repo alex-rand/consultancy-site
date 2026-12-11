@@ -5,7 +5,8 @@
 
 It reports three things:
 1. Links and files a page points at that do not exist.
-2. Links to outside websites (the site is meant to load nothing from elsewhere).
+2. Anything a page loads from another website (the site is meant to load nothing
+   from elsewhere; ordinary links that visitors click may point anywhere).
 3. A list of every placeholder still waiting for a real fact.
 """
 import re
@@ -13,7 +14,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-DOCS = Path(__file__).resolve().parent.parent / "docs"
+DOCS = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "docs"
 REPO_PATH = "/consultancy-site/"
 
 
@@ -25,7 +26,9 @@ class Links(HTMLParser):
     def handle_starttag(self, tag, attrs):
         for key, value in attrs:
             if key in ("href", "src") and value:
-                self.found.append(value)
+                # A link a visitor clicks (<a>) may point anywhere; anything the page
+                # itself loads (styles, scripts, images, fonts) must come from this site.
+                self.found.append((value, tag != "a"))
 
 
 def main():
@@ -35,10 +38,10 @@ def main():
         text = page.read_text(encoding="utf-8")
         parser = Links()
         parser.feed(text)
-        for link in parser.found:
+        for link, loaded in parser.found:
             if link.startswith(("http:", "https:", "mailto:", "tel:", "#")):
-                if link.startswith("http"):
-                    problems.append(f"{page.relative_to(DOCS)}: outside link {link}")
+                if link.startswith("http") and loaded:
+                    problems.append(f"{page.relative_to(DOCS)}: loads something from outside {link}")
                 continue
             path = link.split("#")[0]
             if path.startswith(REPO_PATH):
@@ -63,7 +66,7 @@ def main():
         for problem in problems:
             print(f"  {problem}")
         sys.exit(1)
-    print("No broken links and no outside links found.")
+    print("No broken links, and nothing is loaded from outside the site.")
 
 
 if __name__ == "__main__":

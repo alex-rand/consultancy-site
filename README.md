@@ -21,13 +21,21 @@ python3 -m http.server 8000 --directory docs
 | `docs/assets/css/site.css` | Colours, fonts and spacing for every page (edited by hand) |
 | `docs/assets/js/site.js` | The phone menu, the Projects filter and the contact form note |
 | `docs/assets/fonts/` | Newsreader and Public Sans, both free under the SIL Open Font License |
-| `tools/build_site.py` | Holds the words of every page and writes the `.html` files |
+| `content/site.json` | Every word the site shows. Normally changed through the website editor |
+| `content/form.json` | How the editor labels each box (which words exist, their help text) |
+| `tools/build_site.py` | Lays the words out as pages and writes the `.html` files |
 | `tools/check_site.py` | Checks for broken links and lists the placeholders left to fill |
 
-## How to change the site
+## How to change the words
 
-1. Open `tools/build_site.py`. The name and contact email are in the SETTINGS
-   block at the top; the words for each page are below, one section per page.
+**The usual way: the website editor.** It is a private web page with a labelled box
+for every piece of text, a Preview button and a Publish button. Publishing rebuilds
+the pages and saves the change here; the online site updates a minute or two later.
+Each founder has their own private link to it.
+
+**By hand**, if you prefer:
+
+1. Edit `content/site.json`.
 2. Rebuild and check:
 
 ```
@@ -36,6 +44,15 @@ python3 tools/check_site.py
 ```
 
 3. Commit and push. The online site updates a minute or so later.
+
+How the words are written:
+
+- A value written entirely in `[square brackets]` is a placeholder. It shows on the
+  site with a yellow dashed highlight so nobody mistakes it for a fact.
+- In longer text, a blank line starts a new paragraph, lines starting with `- ` make
+  a bullet list, and a web address (or `[words](address)`) becomes a link.
+- To add a new kind of text to a page, add it to `content/site.json`, give it a box
+  in `content/form.json`, and use it in `tools/build_site.py`.
 
 ## Placeholders
 

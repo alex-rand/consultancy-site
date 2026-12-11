@@ -1,0 +1,559 @@
+[
+ {
+  "id": "settings",
+  "title": "Name and contact",
+  "page": "index.html",
+  "intro": "These appear on every page.",
+  "fields": [
+   {
+    "key": "name",
+    "label": "Organization name",
+    "type": "line",
+    "help": "Shown top left on every page and in the browser tab.",
+    "required": true
+   },
+   {
+    "key": "email",
+    "label": "Contact email",
+    "type": "line",
+    "help": "Shown in the footer and on the Contact page."
+   },
+   {
+    "key": "slogan",
+    "label": "Slogan",
+    "type": "line",
+    "help": "The large headline on the home page, repeated in the footer. No full stop at the end.",
+    "required": true
+   },
+   {
+    "key": "footer_line",
+    "label": "Footer line",
+    "type": "line",
+    "help": "One sentence about the team, shown at the bottom of every page."
+   },
+   {
+    "key": "description",
+    "label": "Search description",
+    "type": "line",
+    "help": "The sentence search engines show under the site's name."
+   }
+  ]
+ },
+ {
+  "id": "home",
+  "title": "Home page",
+  "page": "index.html",
+  "fields": [
+   {
+    "key": "pitch",
+    "label": "Opening pitch",
+    "type": "line",
+    "help": "The sentence or two under the slogan."
+   },
+   {
+    "key": "section_heading",
+    "label": "Section heading",
+    "type": "line",
+    "required": true
+   },
+   {
+    "key": "section_text",
+    "label": "Section text",
+    "type": "text",
+    "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link."
+   },
+   {
+    "key": "featured",
+    "label": "Featured publication",
+    "type": "text",
+    "help": "A report or publication to feature: a title, a two-sentence summary and a link. Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link."
+   }
+  ]
+ },
+ {
+  "id": "about",
+  "title": "About us",
+  "page": "about.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title."
+   },
+   {
+    "key": "what_we_do",
+    "label": "What we do",
+    "type": "text",
+    "help": "The lists of services and focus areas are added underneath automatically. Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link."
+   },
+   {
+    "key": "team_intro",
+    "label": "Our team: introduction",
+    "type": "line"
+   },
+   {
+    "key": "team",
+    "label": "Our team",
+    "type": "list",
+    "item": "person",
+    "title_from": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "line",
+      "new": "[Name to be added]",
+      "required": true
+     },
+     {
+      "key": "role",
+      "label": "Role",
+      "type": "line",
+      "new": "[Role to be added]"
+     },
+     {
+      "key": "bio",
+      "label": "Short biography",
+      "type": "text",
+      "help": "Only with the person's agreement. Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[Short biography to be added, with the person’s agreement]"
+     }
+    ]
+   },
+   {
+    "key": "board_intro",
+    "label": "Board of directors: introduction",
+    "type": "line"
+   },
+   {
+    "key": "board",
+    "label": "Board of directors",
+    "type": "list",
+    "item": "person",
+    "title_from": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "line",
+      "new": "[Name to be added]",
+      "required": true
+     },
+     {
+      "key": "role",
+      "label": "Role",
+      "type": "line",
+      "new": "[Board role to be added]"
+     },
+     {
+      "key": "bio",
+      "label": "Short biography",
+      "type": "text",
+      "help": "Only with the person's agreement. Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[Short biography to be added, with the person’s agreement]"
+     }
+    ]
+   },
+   {
+    "key": "advisers_intro",
+    "label": "Advisory council: introduction",
+    "type": "line"
+   },
+   {
+    "key": "advisers",
+    "label": "Advisory council",
+    "type": "list",
+    "item": "person",
+    "title_from": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "line",
+      "new": "[Name to be added]",
+      "required": true
+     },
+     {
+      "key": "role",
+      "label": "Role",
+      "type": "line",
+      "new": "[Affiliation to be added]"
+     },
+     {
+      "key": "bio",
+      "label": "Short biography",
+      "type": "text",
+      "help": "Only with the person's agreement. Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[Short biography to be added, with the person’s agreement]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "services",
+  "title": "Services",
+  "page": "services.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title."
+   },
+   {
+    "key": "items",
+    "label": "Services",
+    "type": "list",
+    "item": "service",
+    "title_from": "name",
+    "help": "The service names also appear on the About page and in the contact form.",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "line",
+      "new": "[Service name]",
+      "required": true
+     },
+     {
+      "key": "strap",
+      "label": "One-line summary",
+      "type": "line",
+      "help": "Shown under the name."
+     },
+     {
+      "key": "text",
+      "label": "Description",
+      "type": "text",
+      "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link."
+     },
+     {
+      "key": "details",
+      "label": "Details shown under “See more”",
+      "type": "list",
+      "item": "detail",
+      "title_from": "title",
+      "fields": [
+       {
+        "key": "title",
+        "label": "Heading",
+        "type": "line",
+        "help": "A few words ending in a full stop, for example “Theory of change.”",
+        "new": "[Heading.]",
+        "required": true
+       },
+       {
+        "key": "text",
+        "label": "Text",
+        "type": "line",
+        "new": "[Text to be added]"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "focus_areas",
+  "title": "Focus areas",
+  "page": "focus-areas.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title."
+   },
+   {
+    "key": "items",
+    "label": "Focus areas",
+    "type": "list",
+    "item": "focus area",
+    "title_from": "name",
+    "help": "Focus areas also appear on the About page, in the Projects filter and in the contact form.",
+    "fields": [
+     {
+      "key": "key",
+      "type": "hidden"
+     },
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "line",
+      "new": "[Focus area name]",
+      "required": true
+     },
+     {
+      "key": "strap",
+      "label": "One-line summary",
+      "type": "line",
+      "help": "Shown under the name."
+     },
+     {
+      "key": "text",
+      "label": "Description",
+      "type": "text",
+      "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link."
+     },
+     {
+      "key": "examples",
+      "label": "Examples shown under “See more”",
+      "type": "text",
+      "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[Examples of our work in this area will be added here]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "work_with_us",
+  "title": "Work with us",
+  "page": "work-with-us.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title."
+   },
+   {
+    "key": "items",
+    "label": "Who we work with",
+    "type": "list",
+    "item": "group",
+    "title_from": "name",
+    "fields": [
+     {
+      "key": "name",
+      "label": "Name",
+      "type": "line",
+      "new": "[Kind of organization]",
+      "required": true
+     },
+     {
+      "key": "strap",
+      "label": "One-line summary",
+      "type": "line",
+      "help": "Shown under the name."
+     },
+     {
+      "key": "text",
+      "label": "Description",
+      "type": "text",
+      "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link."
+     },
+     {
+      "key": "clients",
+      "label": "Clients shown under “See more”",
+      "type": "text",
+      "help": "Name clients only with their permission. Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "Some of the organizations we have worked with:\n\n[Client names to be added, with each client’s permission]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "projects",
+  "title": "Projects",
+  "page": "projects.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title."
+   },
+   {
+    "key": "items",
+    "label": "Projects",
+    "type": "list",
+    "item": "project",
+    "title_from": "title",
+    "help": "Each project gets its own page, linked from the Projects page.",
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "line",
+      "new": "[Project title to be added]",
+      "required": true
+     },
+     {
+      "key": "summary",
+      "label": "One-sentence summary",
+      "type": "line",
+      "new": "[One-sentence summary of the project to be added]"
+     },
+     {
+      "key": "area",
+      "label": "Focus area",
+      "type": "choice",
+      "options_from": "focus_areas.items",
+      "option_value": "key",
+      "option_label": "name"
+     },
+     {
+      "key": "question",
+      "label": "The question",
+      "type": "text",
+      "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[What the client wanted to find out, and why it mattered]"
+     },
+     {
+      "key": "what_we_did",
+      "label": "What we did",
+      "type": "text",
+      "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[The approach taken and who was involved]"
+     },
+     {
+      "key": "what_we_learned",
+      "label": "What we learned",
+      "type": "text",
+      "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[The main findings: what worked, for whom, and why]"
+     },
+     {
+      "key": "publication",
+      "label": "Publications",
+      "type": "text",
+      "help": "A link to the report, if it can be shared publicly. Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link.",
+      "new": "[Link to the report, if it can be shared publicly]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "media",
+  "title": "Media and events",
+  "page": "media.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title."
+   },
+   {
+    "key": "events",
+    "label": "Events and speaking engagements",
+    "type": "list",
+    "item": "event",
+    "title_from": "title",
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "line",
+      "new": "[Event title to be added]",
+      "required": true
+     },
+     {
+      "key": "description",
+      "label": "Short description",
+      "type": "line",
+      "new": "[Short description of the event and who is speaking]"
+     },
+     {
+      "key": "date",
+      "label": "Date",
+      "type": "line",
+      "new": "[Date]"
+     },
+     {
+      "key": "place",
+      "label": "Place, or online",
+      "type": "line",
+      "new": "[Place, or online]"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "line",
+      "help": "The web address of the event page.",
+      "new": "[Link to the event]"
+     }
+    ]
+   },
+   {
+    "key": "articles",
+    "label": "Articles, videos and podcasts",
+    "type": "list",
+    "item": "item",
+    "title_from": "title",
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "type": "line",
+      "new": "[Article, video or podcast title to be added]",
+      "required": true
+     },
+     {
+      "key": "description",
+      "label": "Short description",
+      "type": "line",
+      "new": "[Short description]"
+     },
+     {
+      "key": "outlet",
+      "label": "Publication or channel",
+      "type": "line",
+      "new": "[Publication or channel]"
+     },
+     {
+      "key": "date",
+      "label": "Date",
+      "type": "line",
+      "new": "[Date]"
+     },
+     {
+      "key": "link",
+      "label": "Link",
+      "type": "line",
+      "help": "The web address of the article, video or podcast.",
+      "new": "[Link]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "contact",
+  "title": "Contact",
+  "page": "contact.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title. The form itself is not editable here."
+   }
+  ]
+ },
+ {
+  "id": "diversity",
+  "title": "Diversity, equity and inclusion",
+  "page": "diversity.html",
+  "fields": [
+   {
+    "key": "lede",
+    "label": "Opening line",
+    "type": "line",
+    "help": "Shown under the page title."
+   },
+   {
+    "key": "commitments",
+    "label": "Our commitments",
+    "type": "text",
+    "help": "Leave a blank line between paragraphs. Start lines with \"- \" for a bullet list. Paste a web address to make a link."
+   }
+  ]
+ }
+]
